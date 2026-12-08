@@ -124,20 +124,13 @@ img{-webkit-user-drag:none;user-select:none;}
 .card:active{transform:scale(.975);}
 .card .thumb{
   position:relative;
-  aspect-ratio:1/1;
-  background:#fff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:10px;
+  aspect-ratio:260/330;
+  background-color:#fff;
+  background-image:url(art/thumbs.png);
+  background-repeat:no-repeat;
+  background-size:1000% 500%;
+  background-position:calc(var(--c,0) * 100% / 9) calc(var(--r,0) * 100% / 4);
   border-bottom:1px solid #F3E9D8;
-}
-.card .thumb img{
-  max-width:100%;
-  max-height:100%;
-  width:auto;
-  height:auto;
-  object-fit:contain;
 }
 .card .no{
   position:absolute;

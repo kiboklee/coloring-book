@@ -119,8 +119,9 @@
     var html = '';
     list.forEach(function (d) {
       var no = (d.id < 10 ? '0' : '') + d.id;
+      var c = (d.id - 1) % 10, r = Math.floor((d.id - 1) / 10);
       html += '<button class="card' + (done.indexOf(d.id) >= 0 ? ' is-done' : '') + '" data-id="' + d.id + '">' +
-        '<div class="thumb"><img src="' + d.thumb + '" alt="' + d.title + ' 도안" loading="lazy" decoding="async">' +
+        '<div class="thumb" style="--c:' + c + ';--r:' + r + '" role="img" aria-label="' + d.title + ' 도안">' +
         '<span class="no">' + no + '</span></div>' +
         '<div class="meta"><span class="name">' + d.title + '</span><span class="done">✓</span></div>' +
         '</button>';
