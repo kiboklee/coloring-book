@@ -1,0 +1,51 @@
+{
+  "name": "마음을 채우는 컬러링북",
+  "short_name": "컬러링북",
+  "description": "50가지 도안을 손끝으로 색칠하는 시니어 컬러링북. 터치로 채우고, 붓으로 칠하고, 완성한 그림을 저장하세요.",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FFF9EF",
+  "theme_color": "#FFF7E8",
+  "categories": ["lifestyle", "entertainment", "health"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/home.png",
+      "sizes": "824x1830",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "50개 도안 고르기"
+    },
+    {
+      "src": "screenshots/paint.png",
+      "sizes": "824x1830",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "터치로 채우는 색칠 화면"
+    }
+  ]
+}
