@@ -1,5 +1,5 @@
 /* 마음을 채우는 컬러링북 — 오프라인 캐시 */
-var CACHE = 'coloring-book-v1';
+var CACHE = 'coloring-book-v2';
 var CORE = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ var CORE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './art/thumbs.png',
+  './art/b2/thumbs.png'
 ];
 
 self.addEventListener('install', function (e) {

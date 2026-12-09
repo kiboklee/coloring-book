@@ -4,6 +4,15 @@
   'use strict';
 
   var DATA = window.CB_DATA;
+  var BOOKS = DATA.books || [{ id: 1, title: DATA.book || '마음을 채우는 컬러링북',
+    tab: '1권', sheet: 'art/thumbs.png', chapters: DATA.chapters, designs: DATA.designs }];
+  var bookIdx = 0;
+  function bk() { return BOOKS[bookIdx]; }
+  function designIndex(id) {
+    var list = bk().designs;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return i + 1; }
+    return 0;
+  }
 
   var COLORS = [
     '#2B2B2B', '#8A8A8A', '#FFFFFF', '#7A3B2E',
@@ -33,6 +42,7 @@
   var modalEl = $('#modal');
   var modalTitle = $('#modal-title');
   var modalBody = $('#modal-body');
+  var booksEl = $('#books');
   var paintNo = $('#paint-no');
   var paintName = $('#paint-name');
 
@@ -56,6 +66,7 @@
   var KEY_WORK = 'cb:work';
   var KEY_DONE = 'cb:done';
   var KEY_HINT = 'cb:hint';
+  var KEY_BOOK = 'cb:book';
 
   function readDone() {
     try { return JSON.parse(localStorage.getItem(KEY_DONE) || '[]'); } catch (e) { return []; }
@@ -92,36 +103,73 @@
   }
 
   /* ---------- 목록 ---------- */
+  function buildBooks() {
+    var html = '';
+    BOOKS.forEach(function (b, i) {
+      var lines = b.tab.split(' ');
+      html += '<button class="book' + (i === bookIdx ? ' is-on' : '') + '" data-book="' + i + '">' +
+        (lines[0] || '') + '<small>' + lines.slice(1).join(' ') + '</small></button>';
+    });
+    booksEl.innerHTML = html;
+    booksEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.book');
+      if (!b) return;
+      var i = parseInt(b.dataset.book, 10);
+      if (i === bookIdx) return;
+      bookIdx = i;
+      try { localStorage.setItem(KEY_BOOK, String(i)); } catch (err) {}
+      activeChapter = 0;
+      buildBooks();
+      buildChips();
+      renderGrid();
+      updateHead();
+      screenHome.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function updateHead() {
+    var b = bk();
+    var parts = b.title.split(' ');
+    $('#home-title').innerHTML = parts[0] + '<br><em>' + parts.slice(1).join(' ') + '</em>';
+    $('#home-sub').textContent = b.sub || '하루 한 장, 손끝으로 쉬어가는 시간';
+    $('#home-eyebrow').textContent = '이기복 지음 · 도안 ' + b.designs.length;
+    document.title = b.title;
+  }
+
   function buildChips() {
-    var html = '<button class="chip is-on" data-ch="0">전체 50</button>';
-    DATA.chapters.forEach(function (c) {
+    var b = bk();
+    var html = '<button class="chip is-on" data-ch="0">전체 ' + b.designs.length + '</button>';
+    b.chapters.forEach(function (c) {
       html += '<button class="chip" data-ch="' + c.id + '">' + c.id + '장 ' + c.title + '</button>';
     });
     chipsEl.innerHTML = html;
     chipsEl.addEventListener('click', function (e) {
-      var b = e.target.closest('.chip');
-      if (!b) return;
-      activeChapter = parseInt(b.dataset.ch, 10);
+      var btn = e.target.closest('.chip');
+      if (!btn) return;
+      activeChapter = parseInt(btn.dataset.ch, 10);
       Array.prototype.forEach.call(chipsEl.children, function (n) { n.classList.remove('is-on'); });
-      b.classList.add('is-on');
+      btn.classList.add('is-on');
       renderGrid();
       screenHome.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
   function renderGrid() {
+    var b = bk();
     var done = readDone();
-    var list = DATA.designs.filter(function (d) {
-      if (!activeChapter) return true;
-      var ch = DATA.chapters[activeChapter - 1];
-      return ch && ch.designs.indexOf(d.id) >= 0;
+    var list = [];
+    b.designs.forEach(function (d, i) {
+      if (!activeChapter) { list.push([d, i]); return; }
+      var ch = b.chapters[activeChapter - 1];
+      if (ch && ch.designs.indexOf(d.id) >= 0) list.push([d, i]);
     });
     var html = '';
-    list.forEach(function (d) {
-      var no = (d.id < 10 ? '0' : '') + d.id;
-      var c = (d.id - 1) % 10, r = Math.floor((d.id - 1) / 10);
+    list.forEach(function (pair) {
+      var d = pair[0], i = pair[1];
+      var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+      var c = i % 10, r = Math.floor(i / 10);
       html += '<button class="card' + (done.indexOf(d.id) >= 0 ? ' is-done' : '') + '" data-id="' + d.id + '">' +
-        '<div class="thumb" style="--c:' + c + ';--r:' + r + '" role="img" aria-label="' + d.title + ' 도안">' +
+        '<div class="thumb" style="--sheet:url(' + b.sheet + ');--c:' + c + ';--r:' + r + '" role="img" aria-label="' + d.title + ' 도안">' +
         '<span class="no">' + no + '</span></div>' +
         '<div class="meta"><span class="name">' + d.title + '</span><span class="done">✓</span></div>' +
         '</button>';
@@ -170,8 +218,10 @@
   /* ---------- 도안 열기 ---------- */
   function openDesign(id, push) {
     var d = null;
-    for (var i = 0; i < DATA.designs.length; i++) { if (DATA.designs[i].id === id) { d = DATA.designs[i]; break; } }
+    var list = bk().designs;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { d = list[i]; break; } }
     if (!d) return;
+    var idx = designIndex(id);
 
     currentId = id;
     art = { w: d.w, h: d.h };
@@ -180,9 +230,9 @@
     drawing = false;
     lastPt = null;
 
-    paintNo.textContent = (id < 10 ? '0' : '') + id;
+    paintNo.textContent = (idx < 10 ? '0' : '') + idx;
     paintName.textContent = d.title;
-    $('.paint-title span').textContent = (id < 10 ? '0' : '') + id;
+    $('.paint-title span').textContent = (idx < 10 ? '0' : '') + idx;
 
     cv.width = d.w;
     cv.height = d.h;
@@ -499,7 +549,8 @@
   function savePng() {
     if (!art.w) { toast('도안을 먼저 열어 주세요'); return; }
     var d = null;
-    for (var i = 0; i < DATA.designs.length; i++) { if (DATA.designs[i].id === currentId) { d = DATA.designs[i]; break; } }
+    var list = bk().designs;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === currentId) { d = list[i]; break; } }
     var c = document.createElement('canvas');
     c.width = art.w;
     c.height = art.h;
@@ -509,8 +560,9 @@
     o.drawImage(cv, 0, 0);
     o.drawImage(linesImg, 0, 0, c.width, c.height);
 
-    var no = (currentId < 10 ? '0' : '') + currentId;
-    var name = '마음을채우는컬러링북_' + no + '_' + (d ? d.title : '') + '.png';
+    var idx = designIndex(currentId);
+    var no = (idx < 10 ? '0' : '') + idx;
+    var name = (bk().id === 2 ? '할머니의비밀정원_' : '마음을채우는컬러링북_') + no + '_' + (d ? d.title : '') + '.png';
 
     var finish = function (blob) {
       if (!blob) { toast('저장하지 못했어요. 다시 시도해 주세요'); return; }
@@ -599,9 +651,15 @@
   });
 
   /* ---------- 시작 ---------- */
+  try {
+    var savedBook = parseInt(localStorage.getItem(KEY_BOOK) || '0', 10);
+    if (savedBook >= 0 && savedBook < BOOKS.length) bookIdx = savedBook;
+  } catch (e) {}
+  buildBooks();
   buildChips();
   buildPalette();
   renderGrid();
+  updateHead();
   setMode('fill');
   document.querySelector('.swatch[data-c="' + COLORS[4] + '"]').classList.add('is-on');
   showScreen('home');
@@ -612,7 +670,19 @@
     });
   }
 
-  // 해시로 도안 바로 열기(#12)
-  var hashId = parseInt((location.hash || '').replace('#', ''), 10);
-  if (hashId) { setTimeout(function () { openDesign(hashId, false); }, 80); }
+  // 해시로 도안 바로 열기(#12, 2권은 #b2-12)
+  var hash = (location.hash || '').replace('#', '');
+  var m2 = /^b(\d+)-(\d+)$/.exec(hash);
+  if (m2) {
+    var bi = parseInt(m2[1], 10) - 1;
+    if (bi >= 0 && bi < BOOKS.length) {
+      bookIdx = bi;
+      buildBooks(); buildChips(); renderGrid(); updateHead();
+      var want = bk().designs[parseInt(m2[2], 10) - 1];
+      if (want) setTimeout(function () { openDesign(want.id, false); }, 80);
+    }
+  } else {
+    var hashId = parseInt(hash, 10);
+    if (hashId) { setTimeout(function () { openDesign(hashId, false); }, 80); }
+  }
 })();
