@@ -223,6 +223,22 @@ img{-webkit-user-drag:none;user-select:none;}
   color:var(--ink-soft);
   text-decoration:none;
 }
+.foot-note{
+  margin-top:10px;
+  padding:14px 4px 4px;
+  border-top:1px solid var(--line);
+  text-align:center;
+  color:var(--ink-soft);
+  font-size:14px;
+  line-height:1.6;
+}
+.foot-note p{margin:0;}
+.foot-note .foot-copy{
+  margin-top:8px;
+  font-size:13px;
+  letter-spacing:.01em;
+  opacity:.85;
+}
 
 /* ================= 색칠 화면 ================= */
 #screen-paint{

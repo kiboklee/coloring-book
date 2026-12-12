@@ -28,6 +28,7 @@
 | `art/thumbs.png` | 1권 목록용 스프라이트 (10열 × 5행) |
 | `art/b2/dNN.png` | 2권 도안 50장 (투명 배경 선화, 1500×1500) |
 | `art/b2/thumbs.png` | 2권 목록용 스프라이트 (10열 × 5행) |
+| `terms.html` | 이용약관 (개인·가정·교육 현장 비상업적 인쇄 허용, 재판매 금지) |
 | `manifest.json`, `sw.js`, `icons/` | PWA 설치·오프라인 파일 |
 | `privacy.html` | 개인정보 안내 |
 
