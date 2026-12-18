@@ -4,25 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마음을 채우는 컬러링북</title>
-<meta name="description" content="마음을 채우는 컬러링북과 할머니의 비밀 정원, 두 권 100가지 도안을 손끝으로 색칠하는 시니어 컬러링북. 터치로 콕 찍어 채우고, 붓으로 칠하고, 완성한 그림을 저장하세요.">
-<meta name="theme-color" content="#FFF7E8">
+<meta name="description" content="마음을 채우는 컬러링북과 할머니의 비밀 정원, 두 권 100가지 도안을 손끝으로 색칠하는 시니어 컬러링북. 터치로 콕 찍어 채우고, 색연필·크레파스·수채화·유화 붓으로 칠하고, 스티커로 꾸며 완성한 그림을 저장하세요.">
+<meta name="theme-color" content="#FFF3D6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="컬러링북">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/jua-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
 <!-- ===== 도안 목록 ===== -->
 <section id="screen-home" class="screen is-active">
-  <header class="home-head">
-    <p class="eyebrow" id="home-eyebrow">이기복 지음 · 도안 50</p>
-    <h1 id="home-title">마음을 채우는<br><em>컬러링북</em></h1>
-    <p class="home-sub" id="home-sub">하루 한 장, 손끝으로 쉬어가는 시간</p>
+  <header class="hero">
+    <div class="hero-deco" aria-hidden="true">
+      <span class="hd hd1"></span>
+      <span class="hd hd2"></span>
+      <span class="hd hd3"></span>
+      <span class="hd hd4"></span>
+      <span class="hd hd5"></span>
+      <span class="hd hd6"></span>
+      <span class="hd hd7"></span>
+    </div>
+    <div class="hero-inner">
+      <p class="eyebrow" id="home-eyebrow">이기복 지음 · 도안 50</p>
+      <h1 id="home-title">마음을 채우는<br><em>컬러링북</em></h1>
+      <p class="home-sub" id="home-sub">하루 한 장, 손끝으로 쉬어가는 시간</p>
+      <div class="hero-badges" aria-label="앱 기능">
+        <span class="hb">🎨 질감 붓 4종</span>
+        <span class="hb">🧽 부분 지우개</span>
+        <span class="hb">⭐ 스티커</span>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img class="ha ha1" src="art/hero/plum.webp" alt="">
+        <img class="ha ha2" src="art/hero/sunflower.webp" alt="">
+        <img class="ha ha3" src="art/hero/butterfly.webp" alt="">
+        <img class="ha ha4" src="art/hero/mandala.webp" alt="">
+      </div>
+    </div>
   </header>
+
+  <div class="sec-head">
+    <h2>도안 고르기</h2>
+    <span>마음에 드는 그림을 눌러 시작하세요</span>
+  </div>
 
   <nav class="books" id="books" aria-label="책 고르기"></nav>
 
@@ -62,6 +90,7 @@
     <div class="sheet" id="sheet">
       <canvas id="cv"></canvas>
       <img id="lines" alt="" draggable="false">
+      <canvas id="stkcv"></canvas>
     </div>
     <div class="stage-note" id="stage-note" hidden>도안을 불러오는 중이에요…</div>
   </div>
@@ -70,14 +99,44 @@
     <div class="modes" role="group" aria-label="칠하는 방법">
       <button class="mode is-on" data-mode="fill"><span>🪣</span>채우기</button>
       <button class="mode" data-mode="brush"><span>🖌️</span>붓</button>
-      <button class="mode" data-mode="erase"><span>🧽</span>지우개</button>
+      <button class="mode" data-mode="erase"><span>🧽</span>부분 지우개</button>
+      <button class="mode" data-mode="sticker"><span>⭐</span>스티커</button>
+    </div>
+
+    <div class="brow" id="brushRow" role="group" aria-label="붓 질감 고르기">
+      <button class="bchip is-on" data-brush="plain"><i>🖌️</i>단색 붓</button>
+      <button class="bchip" data-brush="pencil"><i>✏️</i>색연필</button>
+      <button class="bchip" data-brush="crayon"><i>🖍️</i>크레파스</button>
+      <button class="bchip" data-brush="watercolor"><i>💧</i>수채화</button>
+      <button class="bchip" data-brush="oil"><i>🎨</i>유화</button>
+    </div>
+
+    <div class="subrow" id="eraseRow" hidden role="group" aria-label="지우개 굵기">
+      <span class="subrow-label">지우개 굵기</span>
+      <div class="erase-opts">
+        <button class="bchip" data-erase="small">작게</button>
+        <button class="bchip is-on" data-erase="normal">보통</button>
+        <button class="bchip" data-erase="large">굵게</button>
+      </div>
+    </div>
+
+    <div class="subrow" id="stickerRow" hidden>
+      <div class="stk-scroll" id="stkList" role="group" aria-label="스티커 고르기"></div>
+    </div>
+
+    <div class="brow stk-tools" id="stkTools" hidden>
+      <button class="bchip" data-stk="smaller"><i>➖</i>작게</button>
+      <button class="bchip" data-stk="bigger"><i>➕</i>크게</button>
+      <button class="bchip" data-stk="rotL" aria-label="왼쪽으로 회전"><i>↺</i>회전</button>
+      <button class="bchip" data-stk="rotR" aria-label="오른쪽으로 회전"><i>↻</i>회전</button>
+      <button class="bchip danger" data-stk="del"><i>🗑</i>떼기</button>
     </div>
 
     <div class="palette" id="palette" role="group" aria-label="색 고르기"></div>
 
     <div class="acts">
       <button class="act" id="btn-undo"><span>↩️</span>되돌리기</button>
-      <button class="act" id="btn-reset"><span>🧹</span>처음부터</button>
+      <button class="act act-clear" id="btn-reset"><span class="act-clear-ico">🧹</span><span class="act-clear-t">한꺼번에 싹 지우기<small>전체 초기화</small></span></button>
     </div>
   </div>
 </section>
@@ -93,7 +152,7 @@
   </div>
 </div>
 
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

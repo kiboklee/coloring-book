@@ -1,5 +1,5 @@
 /* 마음을 채우는 컬러링북 — 오프라인 캐시 */
-var CACHE = 'coloring-book-v4';
+var CACHE = 'coloring-book-v5';
 var CORE = [
   './',
   './index.html',
@@ -9,6 +9,11 @@ var CORE = [
   './manifest.json',
   './privacy.html',
   './terms.html',
+  './fonts/jua-subset.woff2',
+  './art/hero/plum.webp',
+  './art/hero/sunflower.webp',
+  './art/hero/butterfly.webp',
+  './art/hero/mandala.webp',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
